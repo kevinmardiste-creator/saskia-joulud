@@ -60,6 +60,12 @@ h2{font-size:clamp(30px,4vw,40px)}
 .sub{color:var(--mute);margin:0 0 18px;max-width:42em}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .card{position:relative;display:flex;flex-direction:column;background:var(--card);border-radius:18px;padding:20px 20px 16px;box-shadow:0 0 0 1px var(--line),0 8px 20px -16px rgba(20,40,30,.35);transition:box-shadow .2s,opacity .2s}
+.ph{margin:-20px -20px 16px;aspect-ratio:4/3;background:#fff;border-radius:18px 18px 0 0;border-bottom:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:contain;padding:14px;transition:filter .3s,opacity .3s}
+.ph.none{background:linear-gradient(160deg,#eef4f0,#e2ece6);color:#7fa391}
+.ph.none svg{width:34%;height:auto}
+.card.is-taken .ph img{filter:grayscale(1);opacity:.45}
+.card.is-taken .ph.none{opacity:.5}
 .card h3{font-size:19px;line-height:1.25;font-weight:900;padding-right:6px}
 .card p{margin:6px 0 0;color:var(--mute);font-size:15.5px}
 .flag{align-self:flex-start;font-size:13px;font-weight:900;padding:4px 10px;border-radius:999px;background:#fbefcf;color:#6e5410;margin-bottom:10px}
@@ -84,7 +90,7 @@ h2{font-size:clamp(30px,4vw,40px)}
 .card.is-taken{box-shadow:0 0 0 1px var(--line)}
 .card.is-taken h3,.card.is-taken p,.card.is-taken .links,.card.is-taken .flag{opacity:.45}
 .card.is-taken h3{text-decoration:line-through;text-decoration-thickness:2px}
-.stamp{position:absolute;top:14px;right:14px;transform:rotate(8deg);border:2.5px solid var(--red);color:var(--red);border-radius:8px;padding:2px 9px;font-weight:900;font-size:13px;letter-spacing:.02em;background:#fff}
+.stamp{position:absolute;top:14px;right:14px;transform:rotate(8deg);border:2.5px solid var(--red);color:var(--red);border-radius:8px;padding:3px 10px;font-weight:900;font-size:14px;letter-spacing:.02em;background:#fff;z-index:1;box-shadow:0 4px 12px -4px rgba(0,0,0,.25)}
 .card.is-mine .stamp{border-color:var(--fir2);color:var(--fir2)}
 
 /* teated */
@@ -186,29 +192,31 @@ footer p{margin:0;max-width:40em}
 {
 const cats=[
  {id:"raamatud",t:"Raamatud",s:"Paksude papplehtedega raamatud, mida saab katsuda ja vaadata.",items:[
-  {id:"katsumis",n:"Katsumisraamatud",d:"Erineva tekstuuriga lehtedega raamatud. Konkreetne raamat on vaba valik.",l:[]}
+  {id:"katsumis",ico:"book",n:"Katsumisraamatud",d:"Erineva tekstuuriga lehtedega raamatud. Konkreetne raamat on vaba valik.",l:[]}
  ]},
  {id:"mangud",t:"Mängud ja mänguasjad",s:"Asjad, millega haarata, uurida ja ise midagi välja mõelda.",items:[
-  {id:"iglu",n:"IGLU pehmed mänguklotsid",d:"Corner Climber komplekt, toon „Chocolate Dune“.",flag:"Arutame veel — küsi enne",l:[["Mänguväljakud","https://manguvaljakud.eu/pood/lastetoa-sisustus/pehme-moobel/pehmed-manguklotsid/iglu-pehmete-manguklotside-komplekt-corner-climber-chocolate-dune/"]]},
-  {id:"playdoh",n:"Play-Doh plastiliin",d:"Lihtsalt purgid, mitte mõni uhkem komplekt.",l:[]},
-  {id:"noorimis",n:"Esimene nöörimismäng",d:"",l:[["Meie Tulevik","https://meietulevik.ee/toode/esimene-noorimismang/"]]},
-  {id:"hiired",n:"Mäng „Hiired juustus“",d:"",l:[["Meie Tulevik","https://meietulevik.ee/toode/hiired-juustus/"]]},
-  {id:"smartmax",n:"Magnetkonstruktor SmartMax Safari",d:"Esimene magnetkonstruktor.",l:[["Meie Tulevik","https://meietulevik.ee/toode/esimene-magnetkonstruktor-smartmax-safari/"]]},
-  {id:"akvaarium",n:"Baby Einstein akvaarium",d:"Rahustav mänguasi.",l:[["Amazon.de","https://www.amazon.de/dp/B0DRLJ7XHD"]]},
-  {id:"spinner",n:"Spinner-mänguasjad",d:"Iminapaga keerlevad mänguasjad. Sobib näiteks ka Mushie mesilastega spinner.",l:[["Amazon.de","https://www.amazon.de/dp/B0C4YS6LC1"],["Mushie · All4Kids","https://all4kids.ee/mushie-iminapaga-manguasi-spinner"]]},
-  {id:"vaakum",n:"Vaakumiga mänguasjad",d:"Iminapaga kõristid, mis jäävad laua või tooli külge.",l:[["Amazon.de","https://www.amazon.de/dp/B071WSC9RT"]]}
+  {id:"iglu",img:"https://manguvaljakud.eu/wp-content/uploads/2026/08/IGLU-pehmete-manguklotside-komplekt-Corner-Climber-Chocolate-Dune-1-1080x900.png",n:"IGLU pehmed mänguklotsid",d:"Corner Climber komplekt, toon „Chocolate Dune“.",flag:"Arutame veel — küsi enne",l:[["Mänguväljakud","https://manguvaljakud.eu/pood/lastetoa-sisustus/pehme-moobel/pehmed-manguklotsid/iglu-pehmete-manguklotside-komplekt-corner-climber-chocolate-dune/"]]},
+  {id:"playdoh",ico:"clay",n:"Play-Doh plastiliin",d:"Lihtsalt purgid, mitte mõni uhkem komplekt.",l:[]},
+  {id:"noorimis",img:"https://meietulevik.ee/wp-content/uploads/2026/09/Noorimismang.jpg",n:"Esimene nöörimismäng",d:"",l:[["Meie Tulevik","https://meietulevik.ee/toode/esimene-noorimismang/"]]},
+  {id:"hiired",img:"https://meietulevik.ee/wp-content/uploads/2026/09/Hiir1.jpg",n:"Mäng „Hiired juustus“",d:"",l:[["Meie Tulevik","https://meietulevik.ee/toode/hiired-juustus/"]]},
+  {id:"smartmax",img:"https://meietulevik.ee/wp-content/uploads/2022/11/smart-max-safari.jpg",n:"Magnetkonstruktor SmartMax Safari",d:"Esimene magnetkonstruktor.",l:[["Meie Tulevik","https://meietulevik.ee/toode/esimene-magnetkonstruktor-smartmax-safari/"]]},
+  {id:"akvaarium",img:"https://m.media-amazon.com/images/I/71Kq4CcaRhL._SL600_.jpg",n:"Baby Einstein akvaarium",d:"Rahustav mänguasi.",l:[["Amazon.de","https://www.amazon.de/dp/B0DRLJ7XHD"]]},
+  {id:"spinner",img:"https://m.media-amazon.com/images/I/71u8LrHTo0L._AC_SL600_.jpg",n:"Spinner-mänguasjad",d:"Iminapaga keerlevad mänguasjad. Sobib näiteks ka Mushie mesilastega spinner.",l:[["Amazon.de","https://www.amazon.de/dp/B0C4YS6LC1"],["Mushie · All4Kids","https://all4kids.ee/mushie-iminapaga-manguasi-spinner"]]},
+  {id:"vaakum",img:"https://m.media-amazon.com/images/I/71000iFb-aL._AC_SL600_.jpg",n:"Vaakumiga mänguasjad",d:"Iminapaga kõristid, mis jäävad laua või tooli külge.",l:[["Amazon.de","https://www.amazon.de/dp/B071WSC9RT"]]}
  ]},
  {id:"vann",t:"Vannis",s:"Vannimänguasjad peaksid käima lahti ja olema pestavad, et sisse ei hallitaks.",items:[
-  {id:"vannimang",n:"Mushie vannimänguasjad",d:"Komplekt „Princess“. Sobivad ka teised vannimänguasjad, mis käivad lahti ja on pestavad.",l:[["All4Kids","https://all4kids.ee/mushie-vannimanguasjade-komplekt"]]},
-  {id:"vannikann",n:"Mushie vannikann",d:"Beež toon.",l:[["All4Kids","https://all4kids.ee/mushie-vanni-loputustass"]]}
+  {id:"vannimang",img:"https://all4kids.ee/media/catalog/product/1/0/105_MBPSPrincess_32016_67d83d3f3bffb8.64099948_Princess_20Bath_20Play_20Set.jpeg?width=600&height=783&store=et&image-type=image",n:"Mushie vannimänguasjad",d:"Komplekt „Princess“. Sobivad ka teised vannimänguasjad, mis käivad lahti ja on pestavad.",l:[["All4Kids","https://all4kids.ee/mushie-vannimanguasjade-komplekt"]]},
+  {id:"vannikann",img:"https://all4kids.ee/media/catalog/product/1/0/105_101910_31370_675afdc70a25a6.21333266_Shifting_20Sand_Bath_20Rinse_20Cup.jpeg?width=600&height=783&store=et&image-type=image",n:"Mushie vannikann",d:"Beež toon.",l:[["All4Kids","https://all4kids.ee/mushie-vanni-loputustass"]]}
  ]},
  {id:"soomine",t:"Söömine",s:"Silikoonist sööginõud, mis ei purune ega libise.",items:[
-  {id:"sooginoud",n:"Mushie sööginõud",d:"Muster „Bees“. Sobivad ka sama firma ühevärvilised söögiriistad, kauss ja taldrik toonis „Ivory“.",l:[["All4Kids","https://all4kids.ee/mushie-silikoonist-sooginoude-komplekt-vaikelapsele"]]}
+  {id:"sooginoud",img:"https://all4kids.ee/media/catalog/product/1/0/105_MSFTSBees_Bees_p.jpg?width=600&height=783&store=et&image-type=image",n:"Mushie sööginõud",d:"Muster „Bees“. Sobivad ka sama firma ühevärvilised söögiriistad, kauss ja taldrik toonis „Ivory“.",l:[["All4Kids","https://all4kids.ee/mushie-silikoonist-sooginoude-komplekt-vaikelapsele"]]}
  ]}
 ];
 const all=cats.flatMap(c=>c.items);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const card=it=>`<article class="card" id="t-${it.id}">${it.flag?`<span class="flag">${esc(it.flag)}</span>`:""}<h3>${esc(it.n)}</h3>${it.d?`<p>${esc(it.d)}</p>`:""}${it.l.length?`<div class="links">${it.l.map(([s,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s)}</a>`).join("")}</div>`:""}<div class="act" data-id="${it.id}"><button class="btn wait" type="button" disabled>Laen…</button></div></article>`;
+const ICO={book:'<path d="M14 20c8-4 18-4 26 0v34c-8-4-18-4-26 0z"/><path d="M66 20c-8-4-18-4-26 0v34c8-4 18-4 26 0z"/>',clay:'<rect x="20" y="30" width="40" height="28" rx="6"/><rect x="17" y="22" width="46" height="10" rx="4"/><path d="M30 44c4-4 8 4 12 0s8 4 8 0"/>'};
+const media=it=>it.img?`<div class="ph"><img src="${esc(it.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('none');this.remove()"></div>`:`<div class="ph none"><svg viewBox="0 0 80 74" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${ICO[it.ico]||ICO.book}</svg></div>`;
+const card=it=>`<article class="card" id="t-${it.id}">${media(it)}${it.flag?`<span class="flag">${esc(it.flag)}</span>`:""}<h3>${esc(it.n)}</h3>${it.d?`<p>${esc(it.d)}</p>`:""}${it.l.length?`<div class="links">${it.l.map(([s,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s)}</a>`).join("")}</div>`:""}<div class="act" data-id="${it.id}"><button class="btn wait" type="button" disabled>Laen…</button></div></article>`;
 document.getElementById("list").innerHTML=cats.map(c=>`<section id="${c.id}"><div class="sh"><h2>${esc(c.t)}</h2><small data-cat="${c.id}"></small></div>${c.s?`<p class="sub">${esc(c.s)}</p>`:""}<div class="grid">${c.items.map(card).join("")}</div></section>`).join("");
 
 const CFG={apiKey:"AIzaSyBpAEq9GmxYmt3ehUDLCHFhM2IDawGEtPU",authDomain:"saskia-joulusoovid.firebaseapp.com",projectId:"saskia-joulusoovid",storageBucket:"saskia-joulusoovid.firebasestorage.app",messagingSenderId:"228586518143",appId:"1:228586518143:web:71e085a73d7034c92bb14a"};
