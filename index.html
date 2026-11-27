@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saskia jõulusoovid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: soe, lihtne, perekondlik — kiri sugulastele, mitte pood
+   IDEA: kuuse alla pandud kingisildid; iga soov on üks silt
+   PICTURE: suur kingipakk paelaga ja rippuv täht tumeroheliselt taustal
+   COLOUR and TYPE: kuusk #1f4a3a, lumi valge, punane pael #d43c3c; DM Serif Display + Nunito
+   LAYOUT: roheline päis pildiga, kategooriad siltide ruudustikus, kontakt lõpus */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1c17);--ink:light-dark(#18211d,#eef3ef);--mute:light-dark(#56655e,#a9b8b0);
+--fir:light-dark(#1f4a3a,#16352a);--fir2:light-dark(#2c6550,#3f8a6c);--red:#d43c3c;--gold:#e8b84a;
+--card:light-dark(#f4f7f5,#172a22);--line:light-dark(#dde6e1,#284438);--link:light-dark(#1f6a4f,#8fd4b4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1140px;margin:0 auto}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+header.band{background:var(--fir);color:#f3f7f4;padding-bottom:clamp(36px,5vw,64px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,56px);align-items:center}
+h1{font-size:clamp(40px,6.4vw,68px)}
+.lead{font-size:18px;max-width:34em;margin:18px 0 0;color:#d9e6df}
+.rules{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0;padding:0;list-style:none}
+.rules li{background:rgba(255,255,255,.11);border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px}
+.pic{aspect-ratio:1/1;max-height:360px;width:100%}
+.pic svg{width:100%;height:100%;display:block}
+@media(prefers-reduced-motion:no-preference){.swing{transform-origin:290px 0;animation:sw 5s ease-in-out infinite}@keyframes sw{50%{transform:rotate(4deg)}}}
+nav.scroll{display:flex;gap:8px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);overflow-x:auto}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2;justify-content:center}}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;border:1px solid var(--line);font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--card);outline:2px solid var(--fir2);outline-offset:1px}
+html{scroll-padding-top:80px}
+section h2{font-size:clamp(30px,4vw,40px)}
+.sub{color:var(--mute);margin:8px 0 22px;max-width:40em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.tag{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:6px 18px 18px 6px;padding:20px 20px 18px 32px}
+.tag::before{content:"";position:absolute;left:12px;top:24px;width:9px;height:9px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line)}
+.tag h3{margin:0 0 6px;font-size:18.5px;line-height:1.25}
+.tag p{margin:0 0 4px;color:var(--mute);font-size:15.5px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--link);font-weight:800;font-size:14.5px;text-decoration:none}
+.links a:hover,.links a:focus-visible{border-color:var(--link);outline:none}
+.links a::after{content:"↗";margin-left:6px;font-size:13px}
+.flag{align-self:flex-start;font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--gold);color:#2a2108;margin-bottom:10px}
+.tag.taken{background:var(--bg);border-style:dashed}
+.tag.taken h3,.tag.taken p,.tag.taken .links{opacity:.5}
+.tag.taken h3{text-decoration:line-through}
+.claim{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:58px}
+.claim button{font:inherit;font-weight:800;font-size:15px;min-height:44px;padding:8px 16px;border-radius:999px;border:0;cursor:pointer;background:var(--fir2);color:#fff}
+.claim button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.claim button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.claim button:disabled{opacity:.6;cursor:wait}
+.nameform{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.nameform input{flex:1 1 140px;font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.nameform input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.who{font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.who::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--red)}
+.mine .who::before{background:var(--fir2)}
+.status{max-width:1140px;margin:0 auto;padding:12px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px;color:var(--mute)}
+.status:empty{display:none}
+.stwrap{padding:18px max(5vw,16px) 0}
+.stwrap:has(.status:empty){display:none}
+footer.band{background:var(--fir);color:#f3f7f4}
+footer h2{font-size:clamp(28px,3.6vw,38px)}
+footer p{max-width:36em;color:#d9e6df;font-size:17px;margin:14px 0 0}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.pic{max-height:220px;order:-1}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap hero">
+    <div>
+      <h1>Saskia jõulusoovid</h1>
+      <p class="lead">Aitäh, et mõtlete Saskia peale! Siin on kirjas asjad, mida ta päriselt vajab ja millest tal on rõõmu. Nii ei pea keegi poes arvama ega ostma midagi, mis jääb kappi seisma.</p>
+      <ul class="rules">
+        <li>Lingid on ainult näiteks</li>
+        <li>Kasutatud asi sobib ka</li>
+        <li>Märgi, mille võtad</li>
+      </ul>
+    </div>
+    <div class="pic" aria-hidden="true">
+      <svg viewBox="0 0 400 400">
+        <defs>
+          <linearGradient id="box" x1="0" x2="1"><stop offset="0" stop-color="#f6f1e7"/><stop offset="1" stop-color="#e2d9c6"/></linearGradient>
+          <linearGradient id="lid" x1="0" x2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#ece3d0"/></linearGradient>
+        </defs>
+        <g class="swing">
+          <line x1="290" y1="0" x2="290" y2="96" stroke="#e8b84a" stroke-width="2"/>
+          <path d="M290 96l9 20 22 3-16 15 4 22-19-10-19 10 4-22-16-15 22-3z" fill="#e8b84a"/>
+        </g>
+        <ellipse cx="190" cy="352" rx="150" ry="16" fill="#000" opacity=".22"/>
+        <rect x="70" y="200" width="240" height="150" rx="6" fill="url(#box)"/>
+        <rect x="70" y="200" width="120" height="150" fill="#000" opacity=".05"/>
+        <rect x="58" y="168" width="264" height="44" rx="6" fill="url(#lid)"/>
+        <rect x="58" y="204" width="264" height="8" fill="#000" opacity=".08"/>
+        <rect x="174" y="168" width="32" height="182" fill="#d43c3c"/>
+        <rect x="174" y="168" width="10" height="182" fill="#fff" opacity=".18"/>
+        <path d="M190 168c-30-46-86-46-72-12 8 18 44 18 72 12z" fill="#d43c3c"/>
+        <path d="M190 168c30-46 86-46 72-12-8 18-44 18-72 12z" fill="#b92f2f"/>
+        <path d="M190 168c-24-30-56-30-52-14" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="190" cy="166" r="13" fill="#e04848"/>
+        <path d="M206 210c20 10 40 6 52 22" fill="none" stroke="#e8b84a" stroke-width="2"/>
+        <g transform="rotate(14 270 250)"><rect x="236" y="226" width="72" height="38" rx="6" fill="#fffdf6"/><circle cx="247" cy="245" r="4" fill="#1f4a3a"/><text x="257" y="250" font-family="DM Serif Display, Georgia, serif" font-size="15" fill="#1f4a3a">Saskia</text></g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Kategooriad">
+  <a href="#raamatud">Raamatud</a>
+  <a href="#mangud">Mängud ja mänguasjad</a>
+  <a href="#vann">Vannis</a>
+  <a href="#soomine">Söömine</a>
+</nav>
+
+<div class="stwrap"><p class="status" id="status" role="status">Laen, mis on juba võetud…</p></div>
+<main id="list"></main>
+
+<footer class="band">
+  <div class="wrap">
+    <h2>Märgi, mille võtad</h2>
+    <p>Vajuta soovi all „Võtan selle“ ja kirjuta oma nimi. Siis näevad teised kohe, et see on võetud, ja kaks inimest ei osta sama asja. Kui meelt muudad, saad märke samast telefonist või arvutist ise ära võtta. Kui tahad kinkida midagi, mida nimekirjas pole, küsi enne julgelt üle.</p>
+  </div>
+</footer>
+
+<script>
+{
+const cats=[
+ {id:"raamatud",t:"Raamatud",s:"Paksude papplehtedega raamatud, mida saab katsuda ja vaadata.",items:[
+  {n:"Katsumisraamatud",d:"Erineva tekstuuriga lehtedega raamatud. Konkreetne raamat on vaba valik.",l:[]}
+ ]},
+ {id:"mangud",t:"Mängud ja mänguasjad",s:"Asjad, millega haarata, uurida ja ise midagi välja mõelda.",items:[
+  {n:"IGLU pehmed mänguklotsid",d:"Corner Climber komplekt, toon „Chocolate Dune“.",flag:"Arutame veel, küsi enne",l:[["Mänguväljakud","https://manguvaljakud.eu/pood/lastetoa-sisustus/pehme-moobel/pehmed-manguklotsid/iglu-pehmete-manguklotside-komplekt-corner-climber-chocolate-dune/"]]},
+  {n:"Play-Doh plastiliin",d:"Lihtsalt purgid, mitte mõni uhkem komplekt.",l:[]},
+  {n:"Esimene nöörimismäng",d:"",l:[["Meie Tulevik","https://meietulevik.ee/toode/esimene-noorimismang/"]]},
+  {n:"Mäng „Hiired juustus“",d:"",l:[["Meie Tulevik","https://meietulevik.ee/toode/hiired-juustus/"]]},
+  {n:"Magnetkonstruktor SmartMax Safari",d:"Esimene magnetkonstruktor.",l:[["Meie Tulevik","https://meietulevik.ee/toode/esimene-magnetkonstruktor-smartmax-safari/"]]},
+  {n:"Baby Einstein akvaarium",d:"Rahustav mänguasi.",l:[["Amazon.de","https://www.amazon.de/dp/B0DRLJ7XHD"]]},
+  {n:"Spinner-mänguasjad",d:"Iminapaga keerlevad mänguasjad. Sobib näiteks ka Mushie mesilastega spinner.",l:[["Amazon.de","https://www.amazon.de/dp/B0C4YS6LC1"],["Mushie, All4Kids","https://all4kids.ee/mushie-iminapaga-manguasi-spinner"]]},
+  {n:"Vaakumiga mänguasjad",d:"Iminapaga kõristid, mis jäävad laua või tooli külge.",l:[["Amazon.de","https://www.amazon.de/dp/B071WSC9RT"]]}
+ ]},
+ {id:"vann",t:"Vannis",s:"Vannimänguasjad peaksid käima lahti ja olema pestavad, et sisse ei hallitaks.",items:[
+  {n:"Mushie vannimänguasjad",d:"Komplekt „Princess“. Sobivad ka teised vannimänguasjad, mis käivad lahti ja on pestavad.",l:[["All4Kids","https://all4kids.ee/mushie-vannimanguasjade-komplekt"]]},
+  {n:"Mushie vannikann",d:"Beež toon.",l:[["All4Kids","https://all4kids.ee/mushie-vanni-loputustass"]]}
+ ]},
+ {id:"soomine",t:"Söömine",s:"",items:[
+  {n:"Mushie sööginõud",d:"Muster „Bees“. Sobivad ka sama firma ühevärvilised söögiriistad, kauss ja taldrik toonis „Ivory“.",l:[["All4Kids","https://all4kids.ee/mushie-silikoonist-sooginoude-komplekt-vaikelapsele"]]}
+ ]}
+];
+const ids=["katsumis","iglu","playdoh","noorimis","hiired","smartmax","akvaarium","spinner","vaakum","vannimang","vannikann","sooginoud"];
+let k=0;for(const c of cats)for(const it of c.items)it.id=ids[k++];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tag=it=>`<article class="tag" id="t-${it.id}">${it.flag?`<span class="flag">${esc(it.flag)}</span>`:""}<h3>${esc(it.n)}</h3>${it.d?`<p>${esc(it.d)}</p>`:""}${it.l.length?`<div class="links">${it.l.map(([s,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s)}</a>`).join("")}</div>`:""}<div class="claim" data-id="${it.id}"></div></article>`;
+document.getElementById("list").innerHTML=cats.map(c=>`<section class="band" id="${c.id}"><div class="wrap"><h2>${esc(c.t)}</h2>${c.s?`<p class="sub">${esc(c.s)}</p>`:`<div style="height:20px"></div>`}<div class="grid">${c.items.map(tag).join("")}</div></div></section>`).join("");
+
+const CFG={apiKey:"AIzaSyBpAEq9GmxYmt3ehUDLCHFhM2IDawGEtPU",authDomain:"saskia-joulusoovid.firebaseapp.com",projectId:"saskia-joulusoovid",storageBucket:"saskia-joulusoovid.firebasestorage.app",messagingSenderId:"228586518143",appId:"1:228586518143:web:71e085a73d7034c92bb14a"};
+const V="10.14.1",G="https://www.gstatic.com/firebasejs/"+V+"/";
+const statusEl=document.getElementById("status");
+const setStatus=t=>{statusEl.textContent=t};
+let fs=null,dbi=null,uid=null,claims={},ready=false,openId=null;
+const busy=new Set();
+const lsGet=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+
+function render(){
+  for(const box of document.querySelectorAll(".claim")){
+    const id=box.dataset.id,c=claims[id],card=box.closest(".tag");
+    card.classList.toggle("taken",!!c);
+    const mine=!!(c&&uid&&c.uid===uid);
+    box.classList.toggle("mine",mine);
+    box.textContent="";
+    if(c){
+      const w=document.createElement("span");w.className="who";
+      w.textContent=mine?"Sina võtad selle":"Võtab "+(c.name||"keegi");
+      box.append(w);
+      if(mine&&ready){const b=btn("Tühista","ghost");b.disabled=busy.has(id);b.onclick=()=>release(id);box.append(b)}
+    }else if(ready&&openId===id){
+      const f=document.createElement("form");f.className="nameform";
+      const inp=document.createElement("input");inp.type="text";inp.maxLength=40;inp.required=true;inp.placeholder="Sinu nimi";inp.autocomplete="name";inp.value=lsGet("wl-name");inp.setAttribute("aria-label","Sinu nimi");
+      const ok=btn("Kinnita");ok.type="submit";ok.disabled=busy.has(id);
+      const no=btn("Loobu","ghost");no.onclick=()=>{openId=null;render()};
+      f.append(inp,ok,no);
+      f.onsubmit=e=>{e.preventDefault();const n=inp.value.trim();if(!n){inp.focus();return}lsSet("wl-name",n);take(id,n)};
+      box.append(f);setTimeout(()=>inp.focus(),0);
+    }else if(ready){
+      const b=btn("Võtan selle");b.onclick=()=>{openId=id;render()};box.append(b);
+    }
+    box.style.display=box.childNodes.length?"":"none";
+  }
+}
+function btn(t,cls){const b=document.createElement("button");b.type="button";b.textContent=t;if(cls)b.className=cls;return b}
+
+async function take(id,name){
+  if(busy.has(id))return;
+  if(claims[id]){setStatus("Keegi jõudis selle just enne sind ära võtta.");openId=null;render();return}
+  busy.add(id);render();
+  try{await fs.setDoc(fs.doc(dbi,"claims",id),{uid,name,at:fs.serverTimestamp()});openId=null;setStatus("")}
+  catch(e){setStatus("Märkimine ei õnnestunud. Võib-olla jõudis keegi ette — vaata nimekirja uuesti.")}
+  finally{busy.delete(id);render()}
+}
+async function release(id){
+  if(busy.has(id))return;busy.add(id);render();
+  try{await fs.deleteDoc(fs.doc(dbi,"claims",id));setStatus("")}
+  catch(e){setStatus("Märke eemaldamine ei õnnestunud. Proovi uuesti.")}
+  finally{busy.delete(id);render()}
+}
+
+(async()=>{
+  if(!CFG){setStatus("Märkimine pole veel seadistatud.");render();return}
+  const timer=setTimeout(()=>{if(!ready)setStatus("Ühendus on aeglane. Nimekiri on näha, märkimine tuleb kohe, kui ühendus tekib.")},10000);
+  try{
+    const [app,auth,store]=await Promise.all([import(G+"firebase-app.js"),import(G+"firebase-auth.js"),import(G+"firebase-firestore.js")]);
+    fs=store;
+    const a=app.initializeApp(CFG);
+    dbi=store.getFirestore(a);
+    const au=auth.getAuth(a);
+    await new Promise(r=>{const u=auth.onAuthStateChanged(au,x=>{u();r(x)})});
+    if(!au.currentUser)await auth.signInAnonymously(au);
+    uid=au.currentUser.uid;
+    store.onSnapshot(store.collection(dbi,"claims"),snap=>{
+      clearTimeout(timer);const next={};
+      snap.forEach(d=>{const v=d.data();if(v&&v.uid)next[d.id]=v});
+      claims=next;if(!ready){ready=true;setStatus("")}
+      render();
+    },()=>{clearTimeout(timer);setStatus("Märgete laadimine ei õnnestunud. Nimekiri on siiski näha.")});
+  }catch(e){clearTimeout(timer);setStatus("Märkimine ei tööta praegu. Nimekiri on siiski näha.");console.error(e)}
+})();
+
+}
+</script>
+</body>
+</html>
