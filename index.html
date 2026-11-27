@@ -245,7 +245,7 @@ const CFG={apiKey:"AIzaSyBpAEq9GmxYmt3ehUDLCHFhM2IDawGEtPU",authDomain:"saskia-j
 const G="https://www.gstatic.com/firebasejs/10.14.1/";
 const statusEl=document.getElementById("status");
 const setStatus=t=>{statusEl.textContent=t};
-let fs=null,dbi=null,uid=null,claims={},ready=false,failed=false;
+let fs=null,dbi=null,uid=null,claims={},pending=new Set(),ready=false,failed=false;
 const busy=new Set();
 
 const toast=document.getElementById("toast"),toastText=document.getElementById("toastText"),toastUndo=document.getElementById("toastUndo");
@@ -272,7 +272,7 @@ function render(){
     if(c){
       const s=document.createElement("div");s.className="state "+(mine?"mine":"taken");
       const d=document.createElement("span");d.className="dot";d.textContent=mine?"Sina võtad selle":"Keegi juba võtab selle";s.append(d);
-      if(mine){const u=document.createElement("button");u.className="undo";u.type="button";u.textContent="Tühista";u.disabled=busy.has(id);u.onclick=()=>release(id);s.append(u)}
+      if(mine){const u=document.createElement("button");u.className="undo";u.type="button";const wait=busy.has(id)||pending.has(id);u.textContent=wait?"Salvestan…":"Tühista";u.disabled=wait;u.onclick=()=>release(id);s.append(u)}
       box.append(s);
     }else{
       const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=busy.has(id)?"Märgin…":"Võtan selle";b.disabled=busy.has(id);b.onclick=()=>take(id);box.append(b);
@@ -289,13 +289,17 @@ async function take(id){
   if(busy.has(id)||claims[id])return;
   busy.add(id);render();
   try{await fs.setDoc(fs.doc(dbi,"claims",id),{uid,at:fs.serverTimestamp()});setStatus("");showToast("Märgitud! Teised näevad nüüd, et see on võetud.",id)}
-  catch(e){setStatus("");showToast("Ei õnnestunud — keegi jõudis vist ette. Vaata nimekirja uuesti.",null)}
+  catch(e){console.error(e);setStatus("");showToast(e.code==="permission-denied"?"Keegi jõudis selle just enne sind ära võtta.":"Märkimine ei õnnestunud ("+(e.code||"viga")+"). Proovi uuesti.",null)}
   finally{busy.delete(id);render()}
 }
 async function release(id){
   if(busy.has(id))return;busy.add(id);render();
-  try{await fs.deleteDoc(fs.doc(dbi,"claims",id));showToast("Märge eemaldatud.",null)}
-  catch(e){showToast("Eemaldamine ei õnnestunud. Proovi uuesti.",null)}
+  const del=()=>fs.deleteDoc(fs.doc(dbi,"claims",id));
+  try{
+    try{await fs.waitForPendingWrites(dbi)}catch(e){}
+    try{await del()}catch(e){await new Promise(r=>setTimeout(r,1500));await del()}
+    showToast("Märge eemaldatud.",null)
+  }catch(e){console.error(e);showToast("Eemaldamine ei õnnestunud ("+(e.code||"viga")+"). Proovi uuesti.",null)}
   finally{busy.delete(id);render()}
 }
 
@@ -310,9 +314,9 @@ async function release(id){
     await new Promise(r=>{const u=auth.onAuthStateChanged(au,x=>{u();r(x)})});
     if(!au.currentUser)await auth.signInAnonymously(au);
     uid=au.currentUser.uid;
-    store.onSnapshot(store.collection(dbi,"claims"),snap=>{
-      clearTimeout(timer);const next={};
-      snap.forEach(d=>{const v=d.data();if(v&&v.uid)next[d.id]=v});
+    store.onSnapshot(store.collection(dbi,"claims"),{includeMetadataChanges:true},snap=>{
+      clearTimeout(timer);const next={};pending=new Set();
+      snap.forEach(d=>{const v=d.data();if(v&&v.uid){next[d.id]=v;if(d.metadata.hasPendingWrites)pending.add(d.id)}});
       claims=next;if(!ready){ready=true;setStatus("")}
       render();
     },()=>{clearTimeout(timer);if(!ready){failed=true;render()}setStatus("Märgete laadimine ei õnnestunud. Nimekiri on siiski näha — proovi lehte hiljem uuesti avada.")});
