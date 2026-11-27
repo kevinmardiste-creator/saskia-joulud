@@ -250,7 +250,7 @@ const CFG={apiKey:"AIzaSyBpAEq9GmxYmt3ehUDLCHFhM2IDawGEtPU",authDomain:"saskia-j
 const G="https://www.gstatic.com/firebasejs/10.14.1/";
 const statusEl=document.getElementById("status");
 const setStatus=t=>{statusEl.textContent=t};
-let fs=null,dbi=null,uid=null,claims={},pending=new Set(),ready=false,failed=false;
+let fs=null,dbi=null,uid=null,AU=null,au=null,claims={},pending=new Set(),ready=false,failed=false;
 const busy=new Set();
 
 const toast=document.getElementById("toast"),toastText=document.getElementById("toastText"),toastUndo=document.getElementById("toastUndo");
@@ -290,11 +290,15 @@ function render(){
   }
 }
 
+async function ensureAuth(){
+  try{if(au.currentUser){await au.currentUser.getIdToken();uid=au.currentUser.uid;return}}catch(e){console.warn(e)}
+  await AU.signInAnonymously(au);await au.currentUser.getIdToken(true);uid=au.currentUser.uid;
+}
 async function take(id){
   if(busy.has(id)||claims[id])return;
   busy.add(id);render();
-  try{await fs.setDoc(fs.doc(dbi,"claims",id),{uid,at:fs.serverTimestamp()});setStatus("");showToast("Märgitud! Teised näevad nüüd, et see on võetud.",id)}
-  catch(e){console.error(e);setStatus("");showToast(e.code==="permission-denied"?"Keegi jõudis selle just enne sind ära võtta.":"Märkimine ei õnnestunud ("+(e.code||"viga")+"). Proovi uuesti.",null)}
+  try{await ensureAuth();await fs.setDoc(fs.doc(dbi,"claims",id),{uid,at:fs.serverTimestamp()});setStatus("");showToast("Märgitud! Teised näevad nüüd, et see on võetud.",id)}
+  catch(e){console.error(e);setStatus("");showToast(e.code==="permission-denied"&&claims[id]&&claims[id].uid!==uid?"Keegi jõudis selle just enne sind ära võtta.":"Märkimine ei õnnestunud ("+(e.code||e.message||"viga")+(uid?"":", pole sisse logitud")+"). Proovi uuesti.",null)}
   finally{busy.delete(id);render()}
 }
 async function release(id){
@@ -302,6 +306,7 @@ async function release(id){
   const del=()=>fs.deleteDoc(fs.doc(dbi,"claims",id));
   try{
     try{await fs.waitForPendingWrites(dbi)}catch(e){}
+    try{await ensureAuth()}catch(e){}
     try{await del()}catch(e){await new Promise(r=>setTimeout(r,1500));await del()}
     showToast("Märge eemaldatud.",null)
   }catch(e){console.error(e);showToast("Eemaldamine ei õnnestunud ("+(e.code||"viga")+"). Proovi uuesti.",null)}
@@ -315,7 +320,8 @@ async function release(id){
     fs=store;
     const a=app.initializeApp(CFG);
     dbi=store.getFirestore(a);
-    const au=auth.getAuth(a);
+    AU=auth;au=auth.getAuth(a);
+    auth.onAuthStateChanged(au,x=>{if(x){uid=x.uid;if(ready)render()}});
     await new Promise(r=>{const u=auth.onAuthStateChanged(au,x=>{u();r(x)})});
     if(!au.currentUser)await auth.signInAnonymously(au);
     uid=au.currentUser.uid;
