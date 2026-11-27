@@ -78,6 +78,7 @@ h2{font-size:clamp(30px,4vw,40px)}
 .card{position:relative;display:flex;flex-direction:column;background:var(--card);border-radius:18px;padding:20px 20px 16px;box-shadow:0 0 0 1px var(--line),0 8px 20px -16px rgba(20,40,30,.35);transition:box-shadow .2s,opacity .2s}
 .ph{position:relative;display:block;margin:-20px -20px 16px;aspect-ratio:4/3;background:#fff;border-radius:18px 18px 0 0;border-bottom:1px solid var(--line);overflow:hidden}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:16px;transition:filter .3s,opacity .3s,transform .3s}
+.ph img.cover{object-fit:cover;padding:0}
 a.ph:hover img{transform:scale(1.03)}
 a.ph:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .ph.none{display:grid;place-items:center;background:linear-gradient(160deg,#eef4f0,#e2ece6);color:#7fa391}
@@ -192,13 +193,14 @@ footer p{margin:0;max-width:40em}
 
 <div class="bar">
   <div class="wrap">
-    <span class="count" id="count">12 soovi</span>
+    <span class="count" id="count">13 soovi</span>
     <span class="meter" aria-hidden="true"><span id="meter"></span></span>
     <nav aria-label="Kategooriad">
       <a href="#raamatud">Raamatud</a>
       <a href="#mangud">Mängud</a>
       <a href="#vann">Vannis</a>
       <a href="#soomine">Söömine</a>
+      <a href="#reis">Reis</a>
     </nav>
   </div>
 </div>
@@ -237,12 +239,15 @@ const cats=[
  ]},
  {id:"soomine",t:"Söömine",s:"Silikoonist sööginõud, mis ei purune ega libise.",items:[
   {id:"sooginoud",img:"https://all4kids.ee/media/catalog/product/1/0/105_MSFTSBees_Bees_p.jpg.jpg?width=850&height=1109&store=et&image-type=image",n:"Mushie sööginõud",d:"Muster „Bees“. Sobivad ka sama firma ühevärvilised söögiriistad, kauss ja taldrik toonis „Ivory“.",l:[["All4Kids","https://all4kids.ee/mushie-silikoonist-sooginoude-komplekt-vaikelapsele"]]}
+ ]},
+ {id:"reis",t:"Suurem ühiskink",s:"Kui keegi tahab teha midagi suuremat või mitmekesi kokku panna.",items:[
+  {id:"reis",img:"https://www.reisidiilid.ee/wp-content/uploads/2026/11/The-Regent-Cha-Am-Beach-Resort-Hua-Hin-1.jpg",cover:true,n:"Perereis Taisse Hua Hini",d:"Rannapuhkus Hua Hinis, umbes 200 km Bangkokist lõunas. Hinnad alates 1329 € inimese kohta.",flag:"Ühiskink — lepi teistega kokku",l:[["Reisidiilid","https://www.reisidiilid.ee/pakettreisid/tai-hua-hini-reis/"]]}
  ]}
 ];
 const all=cats.flatMap(c=>c.items);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ICO={book:'<path d="M14 20c8-4 18-4 26 0v34c-8-4-18-4-26 0z"/><path d="M66 20c-8-4-18-4-26 0v34c8-4 18-4 26 0z"/>',clay:'<rect x="20" y="30" width="40" height="28" rx="6"/><rect x="17" y="22" width="46" height="10" rx="4"/><path d="M30 44c4-4 8 4 12 0s8 4 8 0"/>'};
-const media=it=>it.img?(it.l.length?`<a class="ph" href="${esc(it.l[0][1])}" target="_blank" rel="noopener" aria-label="${esc(it.n)} poes">`:`<div class="ph">`)+`<img src="${esc(it.img)}" alt="${esc(it.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('none');this.remove()">`+(it.l.length?`</a>`:`</div>`):`<div class="ph none"><svg viewBox="0 0 80 74" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${ICO[it.ico]||ICO.book}</svg></div>`;
+const media=it=>it.img?(it.l.length?`<a class="ph" href="${esc(it.l[0][1])}" target="_blank" rel="noopener" aria-label="${esc(it.n)} poes">`:`<div class="ph">`)+`<img class="${it.cover?"cover":""}" src="${esc(it.img)}" alt="${esc(it.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('none');this.remove()">`+(it.l.length?`</a>`:`</div>`):`<div class="ph none"><svg viewBox="0 0 80 74" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${ICO[it.ico]||ICO.book}</svg></div>`;
 const card=it=>`<article class="card" id="t-${it.id}">${media(it)}${it.flag?`<span class="flag">${esc(it.flag)}</span>`:""}<h3>${esc(it.n)}</h3>${it.d?`<p>${esc(it.d)}</p>`:""}${it.l.length?`<div class="links">${it.l.map(([s,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s)}</a>`).join("")}</div>`:""}<div class="act" data-id="${it.id}"><button class="btn wait" type="button" disabled>Laen…</button></div></article>`;
 document.getElementById("list").innerHTML=cats.map(c=>`<section id="${c.id}"><div class="sh"><h2>${esc(c.t)}</h2><small data-cat="${c.id}"></small></div>${c.s?`<p class="sub">${esc(c.s)}</p>`:""}<div class="grid">${c.items.map(card).join("")}</div></section>`).join("");
 
